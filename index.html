@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Incidentenkaart Amsterdam Nieuw-West Maandoverzicht</title>
-<meta name="description" content="Kaart van incidenten in Amsterdam Nieuw-West in oktober 2026, uit nieuwsberichten van gerenommeerde media. Gemaakt door Maikel van Leeuwen, CC BY 4.0.">
+<meta name="description" content="Kaart van incidenten in Amsterdam Nieuw-West per maand (oktober en november 2026) en in totaal, uit nieuwsberichten van gerenommeerde media. Gemaakt door Maikel van Leeuwen, CC BY 4.0.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;700&display=swap">
 <style>
@@ -38,6 +38,16 @@ h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 4vw
 .mode { font: 600 13px var(--f-body); color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 999px; padding: 5px 12px 5px 9px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .mode svg { width: 16px; height: 16px; fill: currentColor; }
 button:focus-visible, .item:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.views { display: inline-flex; flex-wrap: wrap; justify-self: start; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.vbtn { font: 600 14px var(--f-body); color: var(--ink); background: var(--card); border: 0; border-left: 1.5px solid var(--ink); padding: 8px 14px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.vbtn:first-child { border-left: 0; }
+.vbtn .n { font: 500 12px var(--f-mono); color: var(--muted); }
+.vbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.vbtn[aria-pressed="true"] .n { color: var(--paper); opacity: .8; }
+.vbtn:focus-visible { outline: 2px solid var(--focus); outline-offset: -4px; }
+.monthhead { grid-column: 1 / -1; font: 700 13px var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink); padding: 16px 0 6px; border-bottom: 2px solid var(--ink); }
+.monthhead:first-child { padding-top: 10px; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { font: 500 13px var(--f-body); color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px 4px 5px; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
@@ -123,10 +133,12 @@ h2 { font: 700 13px var(--f-display); letter-spacing: .12em; text-transform: upp
   <header>
     <h1>Incidentenkaart Amsterdam Nieuw-West Maandoverzicht</h1>
     <div class="headside">
-      <div class="meta">Oktober 2026 · bron: <a href="https://docs.google.com/spreadsheets/d/1Z8NfyyHYIvVUqyJep-49mByrJ4ChLVmeJGU2QyHfuQU/edit?gid=97516561" target="_blank" rel="noopener">2026 Nieuw-West incidentenoverzicht</a> · stand 1 nov 2026</div>
+      <div class="meta" id="meta"></div>
       <button id="mode" class="mode" type="button"></button>
     </div>
   </header>
+
+  <div class="views" id="views" role="group" aria-label="Kies maand"></div>
 
   <div class="filters" id="filters" role="group" aria-label="Filter op type"></div>
 
@@ -143,12 +155,12 @@ h2 { font: 700 13px var(--f-display); letter-spacing: .12em; text-transform: upp
 
   <section class="disclaimer" aria-label="Verantwoording">
     <strong>Verantwoording</strong>
-    <p>Alle incidenten op deze kaart komen uitsluitend uit nieuwsberichten van gerenommeerde media (AT5, NH Nieuws, Het Parool en Rodi Media). Elk incident is met de bronlink te controleren. Geruchten, berichten op sociale media en eigen waarnemingen zijn niet opgenomen.</p>
+    <p>Alle incidenten op deze kaart komen uitsluitend uit nieuwsberichten van gerenommeerde media (AT5, Het Parool, Rodi Media en Westersite). Elk incident is met de bronlink te controleren. Geruchten, berichten op sociale media en eigen waarnemingen zijn niet opgenomen.</p>
     <p>De kaart toont alleen wat in de media is gemeld en is daarom geen volledig beeld van alle incidenten in Nieuw-West, en geen vervanging van politiecijfers. Beschrijvingen geven weer wat bekend was op het moment van publicatie. Onderzoeken kunnen nog lopen, en een aangehouden verdachte is niet veroordeeld. Locaties zonder huisnummer staan op straatniveau.</p>
   </section>
 
   <footer class="colofon">
-    <div>Dataset en pagina gemaakt door <b>Maikel van Leeuwen</b>. De volledige dataset staat openbaar in de Google Sheet <a href="https://docs.google.com/spreadsheets/d/1Z8NfyyHYIvVUqyJep-49mByrJ4ChLVmeJGU2QyHfuQU/edit?gid=97516561" target="_blank" rel="noopener">2026 Nieuw-West incidentenoverzicht</a>.</div>
+    <div>Dataset en pagina gemaakt door <b>Maikel van Leeuwen</b>. De volledige dataset staat openbaar in de Google Sheet <a href="https://docs.google.com/spreadsheets/d/1Z8NfyyHYIvVUqyJep-49mByrJ4ChLVmeJGU2QyHfuQU/edit" target="_blank" rel="noopener">2026 Nieuw-West incidentenoverzicht</a>, met een tabblad per maand.</div>
     <div>Gepubliceerd onder <a href="https://creativecommons.org/licenses/by/4.0/deed.nl" target="_blank" rel="noopener">Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)</a>: vrij te gebruiken, delen en bewerken, ook door AI, mits met naamsvermelding.</div>
     <div>Kaart © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-bijdragers</a>, onder de Open Database License (ODbL). Adreslocaties uit de BAG en OpenStreetMap. De gelinkte nieuwsberichten vallen onder het auteursrecht van de betreffende media.</div>
   </footer>
@@ -166,21 +178,18 @@ const TYPES = {
   "Mishandeling": { c: "#9a5b00", p: "M14 1.5 4.5 13.5h6.2L9 22.5l10.5-13h-6.3L14 1.5Z" },
   "Beroving": { c: "#c2185b", p: "M7 8V6.5a5 5 0 0 1 10 0V8h3l-1.3 13.5H5.3L4 8Zm2.2 0h5.6V6.5a2.8 2.8 0 0 0-5.6 0Z" },
   "Politie-inzet": { c: "#2457c5", p: "M7 18v-5.5a5 5 0 0 1 10 0V18Z M4.5 19h15v3h-15Z M11 1.5h2v3.5h-2Z M3.2 5.6l1.4-1.4 2.5 2.5-1.4 1.4Z M19.4 4.2l1.4 1.4-2.5 2.5-1.4-1.4Z" },
-  "Bestuurlijke maatregel": { c: "#4a5560", p: "M5.5 10.5V7.5a6.5 6.5 0 0 1 13 0v3h1.5V22H4V10.5Zm3 0h7v-3a3.5 3.5 0 0 0-7 0Z" }
+  "Bestuurlijke maatregel": { c: "#4a5560", p: "M5.5 10.5V7.5a6.5 6.5 0 0 1 13 0v3h1.5V22H4V10.5Zm3 0h7v-3a3.5 3.5 0 0 0-7 0Z" },
+  "Schietpartij": { c: "#1f241d", p: "M12 2.5a9.5 9.5 0 1 0 .01 0Z M12 5a7 7 0 1 1-.01 0Z M11 6.5h2v3.8h-2Z M11 13.7h2v3.8h-2Z M6.5 11h3.8v2H6.5Z M13.7 11h3.8v2h-3.8Z M12 10.7a1.3 1.3 0 1 0 .01 0Z" },
+  "Geweld": { c: "#7a6a00", p: "M6 9.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V14a6 6 0 0 1-6 6h-.5v2.5H8v-3.2A3.2 3.2 0 0 1 6 16.4Z M9.6 7.5h1v4h-1Z M12.6 7.5h1v4h-1Z M15.6 7.5h1v4h-1Z" },
+  "Vandalisme": { c: "#3d7a1f", p: "M7 9.5h8V22H7Z M8.5 6h5v3.5h-5Z M10 3.5h2V6h-2Z M16.5 3h1.8v1.8h-1.8Z M19.3 5.3h1.8v1.8h-1.8Z M16.5 7.4h1.8v1.8h-1.8Z M19.6 1.4h1.5v1.5h-1.5Z" }
 };
 const svg = t => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${(TYPES[t] || {}).p || ""}"/></svg>`;
 const col = t => (TYPES[t] || { c: "#6b6b6b" }).c;
 
-// Locaties (BAG-adres of straatmidden uit OpenStreetMap)
-const LOC = {
-  "Wolbrantskerkweg 100": [52.3563, 4.7990], "De la Sallestraat": [52.3518, 4.8058], "Botteskerksingel": [52.3591, 4.7938],
-  "Dr. H. Colijnstraat": [52.3785, 4.8065], "Klaas Katerstraat": [52.3503, 4.7961], "Burgemeester De Vlugtlaan": [52.3818, 4.8185],
-  "Jan Cupidohof": [52.37458, 4.82360], "Gerbrandypark": [52.3778, 4.8313], "Theodoor van Hoytemastraat": [52.3605, 4.8390],
-  "Tussen Meer 73": [52.35823, 4.80123], "Zaventemweg 3": [52.38829, 4.83764], "Rhôneweg 12-14": [52.39031, 4.83130],
-  "Schillingdijk": [52.34616, 4.78332], "Comeniusstraat": [52.35897, 4.83151], "J. de Koostraat": [52.35385, 4.81082]
-};
-// Incidenten uit de Google Sheet, tabblad "1 oktober 2026" (stand 1 nov 2026)
-const INC = [
+// Locaties (BAG-adres of straatmidden uit PDOK/OpenStreetMap) en incidenten uit de Google Sheet,
+// tabbladen "oktober 2026" en "november 2026" (stand 2 dec 2026), op datum gesorteerd
+const LOC = {"Wolbrantskerkweg 100": [52.3563, 4.799], "De la Sallestraat": [52.3518, 4.8058], "Botteskerksingel": [52.3591, 4.7938], "Dr. H. Colijnstraat": [52.3785, 4.8065], "Klaas Katerstraat": [52.3503, 4.7961], "Burgemeester De Vlugtlaan": [52.3818, 4.8185], "Jan Cupidohof": [52.37458, 4.8236], "Gerbrandypark": [52.3778, 4.8313], "Theodoor van Hoytemastraat": [52.3605, 4.839], "Tussen Meer 73": [52.35823, 4.80123], "Zaventemweg 3": [52.38829, 4.83764], "Rhôneweg 12-14": [52.39031, 4.8313], "Schillingdijk": [52.34616, 4.78332], "Comeniusstraat": [52.35897, 4.83151], "J. de Koostraat": [52.35385, 4.81082], "Jacob Frankhof": [52.38057, 4.83069], "Metrostation Henk Sneevlietweg": [52.3456, 4.8355], "Plimsollweg": [52.3957, 4.83489], "Saaftingestraat": [52.3618, 4.79008], "Slotermeerlaan (bij Plein '40-'45)": [52.3792, 4.82], "Burgemeester van Leeuwenlaan": [52.37842, 4.81298], "Orlyplein": [52.38929, 4.83681], "Topkapipad": [52.3663, 4.8294], "Pleintje tussen Bonnefantenstraat en Tretjakovlaan": [52.3659, 4.83005], "Anton Waldorpstraat": [52.36192, 4.84097], "Staalmeesterslaan": [52.36664, 4.84288], "Heemstedestraat (bij brug Wittgensteinlaan)": [52.35205, 4.8352], "Pond Sterlinglaan": [52.34737, 4.78797]};
+const RAW = [
   ["2026-10-02", "Bezoeker Stadspark Osdorp ziet tasje met cobra en fles, EOD opgeroepen", "Explosief", "Wolbrantskerkweg 100", "Osdorp", "AT5", "https://www.at5.nl/artikelen/240234/bezoeker-stadspark-osdorp-ziet-tasje-met-cobra-en-fles-eod-opgeroepen"],
   ["2026-10-04", "Veel schade door explosies bij woningen in Nieuw-West en Noord", "Beschieting/Explosie", "De la Sallestraat", "Osdorp", "AT5", "https://www.at5.nl/artikelen/240245/veel-schade-door-explosies-bij-woningen-in-nieuw-west-en-noord"],
   ["2026-10-05", "Bewoners Osdorp schrikken wéér wakker - tweede explosie op zelfde adres", "Beschieting/Explosie", "Botteskerksingel", "Osdorp", "Rodi", "https://www.rodi.nl/amsterdam-nieuw-west/112-nieuws/508142/bewoners-osdorp-schrikken-weer-wakker-tweede-explosie-op-zelfde-adres"],
@@ -199,36 +208,58 @@ const INC = [
   ["2026-10-27", "93-jarige vrouw breekt rug na gewelddadige beroving in Slotervaart, politie zoekt getuigen", "Beroving", "Comeniusstraat", "Slotervaart", "AT5", "https://www.at5.nl/artikelen/240723/93-jarige-vrouw-breekt-rug-hardhandige-beroving-amsterdam"],
   ["2026-10-29", "Restaurant Osdorp voor de derde keer in 1,5 week doelwit van explosie", "Beschieting/Explosie", "Tussen Meer 73", "Osdorp", "AT5", "https://www.at5.nl/artikelen/240741/restaurant-osdorp-voor-de-derde-keer-in-15-week-doelwit-van-explosie"],
   ["2026-10-30", "Halsema sluit fastfoodrestaurant aan Tussen Meer na meerdere explosies in anderhalve week", "Bestuurlijke maatregel", "Tussen Meer 73", "Osdorp", "AT5", "https://www.at5.nl/artikelen/240780/halsema-sluit-fastfoodrestaurant-aan-tussen-meer-na-meerdere-explosies-in-anderhalve-week"],
-  ["2026-10-31", "Verdachte situatie in garagebox in Osdorp, twee aanhoudingen en straat afgezet", "Politie-inzet", "J. de Koostraat", "Osdorp", "AT5", "https://www.at5.nl/artikelen/240793/verdachte-situatie-in-garagebox-in-osdorp-twee-aanhoudingen-en-straat-afgezet"]
-].map(([d, t, type, adres, wijk, src, url], i) => ({ i, n: i + 1, d, t, type, adres, wijk, src, url }));
+  ["2026-10-31", "Verdachte situatie in garagebox in Osdorp, twee aanhoudingen en straat afgezet", "Politie-inzet", "J. de Koostraat", "Osdorp", "AT5", "https://www.at5.nl/artikelen/240793/verdachte-situatie-in-garagebox-in-osdorp-twee-aanhoudingen-en-straat-afgezet"],
+  ["2026-11-04", "Burgemeester sluit partycentrum Rhôneweg na schietpartij op dansvloer en mishandeling", "Bestuurlijke maatregel", "Rhôneweg 12-14", "Sloterdijk", "AT5", "https://www.at5.nl/artikelen/240846/burgemeester-sluit-partycentrum-rhoneweg-na-schietpartij-op-dansvloer-en-mishandeling"],
+  ["2026-11-04", "Vrouw meerdere keren gestoken in woning in Slotermeer", "Steekpartij", "Jacob Frankhof", "Slotermeer", "AT5", "https://www.at5.nl/artikelen/240847/vrouw-meerdere-keren-gestoken-in-woning-in-slotermeer"],
+  ["2026-11-05", "Graffitispuiters dwingen metro met passagiers erin tot stilstand en bekladden voertuig", "Vandalisme", "Metrostation Henk Sneevlietweg", "Slotervaart", "AT5", "https://www.at5.nl/artikelen/240851/graffitispuiters-blokkeren-en-beschilderen-metro-51-in-amsterdam"],
+  ["2026-11-06", "Protest tegen datacenter loopt uit de hand: demonstranten breken door hek, politie treedt op", "Politie-inzet", "Plimsollweg", "Westpoort", "AT5", "https://www.at5.nl/artikelen/240894/protest-datacenter-amsterdam-politie-treedt-op"],
+  ["2026-11-09", "Osdorp: tweede explosie in drie dagen bij wooncomplex aan de Saaftingestraat", "Beschieting/Explosie", "Saaftingestraat", "Osdorp", "Rodi", "https://www.rodi.nl/amsterdam-nieuw-west/112-nieuws/512025/osdorp-tweede-explosie-in-drie-dagen-bij-wooncomplex-aan-de-saaftingestraat"],
+  ["2026-11-10", "Kogel doorboort ruit van rijdende bus bij schietpartij op Slotermeerlaan", "Schietpartij", "Slotermeerlaan (bij Plein '40-'45)", "Slotermeer", "AT5", "https://www.at5.nl/artikelen/240964/schot-gelost-aan-de-slotermeerlaan-kogel-doorboort-ruit-van-rijdende-bus"],
+  ["2026-11-10", "Zes Amsterdammers opgepakt voor geweld tegen motoragent", "Geweld", "Burgemeester van Leeuwenlaan", "Slotermeer", "Rodi", "https://www.rodi.nl/amsterdam-nieuw-west/112-nieuws/512387/zes-amsterdammers-opgepakt-voor-geweld-tegen-motoragent"],
+  ["2026-11-11", "Osdorp: tweede explosie in drie dagen bij wooncomplex aan de Saaftingestraat", "Beschieting/Explosie", "Saaftingestraat", "Osdorp", "Rodi", "https://www.rodi.nl/amsterdam-nieuw-west/112-nieuws/512025/osdorp-tweede-explosie-in-drie-dagen-bij-wooncomplex-aan-de-saaftingestraat"],
+  ["2026-11-14", "Vrouwen van 86, 79 en 67 jaar slachtoffer van gewelddadige berovingen in Slotervaart", "Beroving", "Topkapipad", "Slotervaart", "AT5", "https://www.at5.nl/artikelen/241250/vrouwen-86-79-67-jaar-gewelddadige-berovingen-amsterdam-slotervaart"],
+  ["2026-11-14", "Vrouwen van 86, 79 en 67 jaar slachtoffer van gewelddadige berovingen in Slotervaart", "Beroving", "Pleintje tussen Bonnefantenstraat en Tretjakovlaan", "Slotervaart", "AT5", "https://www.at5.nl/artikelen/241250/vrouwen-86-79-67-jaar-gewelddadige-berovingen-amsterdam-slotervaart"],
+  ["2026-11-14", "Vrouwen van 86, 79 en 67 jaar slachtoffer van gewelddadige berovingen in Slotervaart", "Beroving", "Anton Waldorpstraat", "Overtoomse Veld", "AT5", "https://www.at5.nl/artikelen/241250/vrouwen-86-79-67-jaar-gewelddadige-berovingen-amsterdam-slotervaart"],
+  ["2026-11-18", "Politie rukt massaal uit naar Orlyplein na melding van mogelijk steekincident", "Politie-inzet", "Orlyplein", "Sloterdijk", "Rodi", "https://www.rodi.nl/amsterdam-nieuw-west/112-nieuws/513022/politie-rukt-massaal-uit-naar-orlyplein-na-melding-van-mogelijk-steekincident"],
+  ["2026-11-20", "Woning aan de Staalmeesterslaan in Nieuw-West gesloten na vondst omgebouwd pistool en zakjes met drugs", "Bestuurlijke maatregel", "Staalmeesterslaan", "Overtoomse Veld", "Het Parool", "https://www.parool.nl/amsterdam/woning-aan-de-staalmeesterslaan-in-nieuw-west-gesloten-na-vondst-omgebouwd-pistool-en-zakjes-met-drugs~b0ae63a2/"],
+  ["2026-11-26", "Onthulling: Arrestatieteam in actie in De Aker", "Politie-inzet", "Pond Sterlinglaan", "De Aker", "Westersite", "https://westersite.nl/berichten/onthulling-arrestatieteam-in-actie-in-de-aker"],
+  ["2026-11-29", "Drie mensen beroofd en bedreigd met vuurwapen, overvaller schiet in de lucht", "Beroving", "Heemstedestraat (bij brug Wittgensteinlaan)", "Slotervaart", "AT5", "https://www.at5.nl/artikelen/241332/drie-mensen-beroofd-en-bedreigd-met-vuurwapen-overvaller-schiet-in-de-lucht"]
+];
+const ALL = RAW.map(([d, t, type, adres, wijk, src, url], k) => ({ k, d, t, type, adres, wijk, src, url, m: d.slice(0, 7) }));
 
-const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
-const active = new Set(Object.keys(TYPES).filter(t => INC.some(it => it.type === t)));
+// Kaartlagen: per maand en alles samen. De laatste maand is de standaardweergave.
+const SHEET = "https://docs.google.com/spreadsheets/d/1Z8NfyyHYIvVUqyJep-49mByrJ4ChLVmeJGU2QyHfuQU/edit";
+const VIEWS = [
+  { id: "november", label: "November 2026", m: "2026-11", gid: 1100001 },
+  { id: "oktober", label: "Oktober 2026", m: "2026-10", gid: 97516561 },
+  { id: "alles", label: "Alles", m: null, gid: null, sub: "oktober en november 2026" }
+];
+const DEFAULT = "november";
+const STAND = "stand 2 dec 2026";
+
+const fmt = (d, year) => new Date(d + "T12:00:00").toLocaleDateString("nl-NL", year ? { day: "numeric", month: "short" } : { weekday: "short", day: "numeric", month: "short" });
 
 // Kaart met OpenStreetMap-tegels
 const map = L.map("map", { zoomControl: true, scrollWheelZoom: true });
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bijdragers' }).addTo(map);
-
-// Groepeer per adres: meerdere incidenten op één plek worden één marker
-const groups = {};
-INC.forEach(it => (groups[it.adres] = groups[it.adres] || []).push(it));
 const layer = L.layerGroup().addTo(map);
-const markerOf = {}; // adres -> marker
-let selected = -1;
 
-function iconFor(list, adres) {
+let view, INC = [], groups = {}, active = new Set(), items = [], selected = -1;
+const markerOf = {};
+
+function iconFor(list) {
   const sel = list.some(it => it.i === selected);
   if (list.length === 1) {
     const it = list[0];
     return L.divIcon({ className: "", iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -14],
       html: `<div class="mk${sel ? " sel" : ""}" style="--c:${col(it.type)};--d:-${(it.i * 0.37) % 2.2}s"><span class="pulse"></span><span class="pulse b"></span><span class="core">${svg(it.type)}</span><span class="badge">${it.n}</span></div>` });
   }
-  // ringsegmenten per incident in de kleur van het type, op datum
   const step = 100 / list.length;
   const ring = list.map((it, k) => `${col(it.type)} ${(k * step).toFixed(2)}% ${((k + 1) * step).toFixed(2)}%`).join(", ");
   const last = list[list.length - 1];
+  const badge = list.length > 4 ? `${list[0].n}–${last.n}` : list.map(it => it.n).join("·");
   return L.divIcon({ className: "", iconSize: [46, 46], iconAnchor: [23, 23], popupAnchor: [0, -20],
-    html: `<div class="mk multi${sel ? " sel" : ""}" style="--c:${col(last.type)};--ring:${ring}"><span class="pulse"></span><span class="pulse b"></span><span class="core"><span class="count">${list.length}<small>×</small></span></span><span class="badge">${list.map(it => it.n).join("·")}</span></div>` });
+    html: `<div class="mk multi${sel ? " sel" : ""}" style="--c:${col(last.type)};--ring:${ring}"><span class="pulse"></span><span class="pulse b"></span><span class="core"><span class="count">${list.length}<small>×</small></span></span><span class="badge">${badge}</span></div>` });
 }
 function popupFor(list, adres) {
   const box = document.createElement("div"); box.className = "pp";
@@ -252,7 +283,7 @@ function render() {
   Object.entries(groups).forEach(([adres, all]) => {
     const list = all.filter(it => active.has(it.type));
     if (!list.length) return;
-    const m = L.marker(LOC[adres], { icon: iconFor(list, adres), riseOnHover: true, zIndexOffset: list.length > 1 ? 500 : 0, keyboard: true, title: `${adres}: ${list.length} incident${list.length > 1 ? "en" : ""}` });
+    const m = L.marker(LOC[adres], { icon: iconFor(list), riseOnHover: true, zIndexOffset: list.length > 1 ? 500 : 0, keyboard: true, title: `${adres}: ${list.length} incident${list.length > 1 ? "en" : ""}` });
     m.bindPopup(() => popupFor(list, adres), { maxWidth: 320, autoPanPadding: [20, 20] });
     m.on("click", () => { selected = list[list.length - 1].i; syncList(); });
     m.addTo(layer); markerOf[adres] = m;
@@ -262,38 +293,74 @@ function fitAll() {
   const pts = INC.filter(it => active.has(it.type)).map(it => LOC[it.adres]);
   if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 15 });
 }
-
-// Lijst
-const list = document.getElementById("list"), items = [];
-INC.forEach(it => {
-  const d = document.createElement("div"); d.className = "item"; d.tabIndex = 0; d.style.setProperty("--c", col(it.type));
-  d.innerHTML = `<div class="num">${svg(it.type)}<b>${it.n}</b></div><div style="min-width:0"><h3></h3><div class="row"><span class="date">${fmt(it.d)}</span><span class="type"></span><span class="loc"></span></div><div class="extra"></div><a target="_blank" rel="noopener"></a></div>`;
-  d.querySelector("h3").textContent = it.t; d.querySelector(".type").textContent = it.type; d.querySelector(".loc").textContent = `${it.adres} · ${it.wijk}`;
-  const g = groups[it.adres];
-  if (g.length > 1) { const s = document.createElement("span"); s.className = "same"; s.textContent = `${g.length} incidenten op deze plek: ${g.map(x => "#" + x.n).join(", ")}`; d.querySelector(".extra").appendChild(s); }
-  const a = d.querySelector("a"); a.href = it.url; a.textContent = `Bron: ${it.src}`; a.addEventListener("click", e => e.stopPropagation());
-  const go = () => {
-    selected = it.i; syncList(); render();
-    map.flyTo(LOC[it.adres], Math.max(map.getZoom(), 16), { duration: 0.6 });
-    map.once("moveend", () => markerOf[it.adres] && markerOf[it.adres].openPopup());
-    document.getElementById("mapbox").scrollIntoView({ block: "nearest", behavior: "smooth" });
-  };
-  d.addEventListener("click", go); d.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
-  list.appendChild(d); items.push(d);
-});
 function syncList() { items.forEach((m, j) => m.classList.toggle("active", j === selected)); }
 
-// Filters
-const counts = {}; INC.forEach(it => counts[it.type] = (counts[it.type] || 0) + 1);
-const filters = document.getElementById("filters");
-Object.keys(TYPES).filter(t => counts[t]).forEach(t => {
-  const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", "true"); b.style.setProperty("--c", col(t));
-  b.innerHTML = `<span class="dot">${svg(t)}</span><span></span><span class="n">${counts[t]}</span>`; b.children[1].textContent = t;
-  b.addEventListener("click", () => { active.has(t) ? active.delete(t) : active.add(t); b.setAttribute("aria-pressed", active.has(t)); INC.forEach(it => items[it.i].hidden = !active.has(it.type)); map.closePopup(); render(); });
-  filters.appendChild(b);
-});
+function buildList() {
+  const list = document.getElementById("list"); list.innerHTML = ""; items = [];
+  const multiMonth = !view.m;
+  INC.forEach(it => {
+    const d = document.createElement("div"); d.className = "item"; d.tabIndex = 0; d.style.setProperty("--c", col(it.type));
+    d.innerHTML = `<div class="num">${svg(it.type)}<b>${it.n}</b></div><div style="min-width:0"><h3></h3><div class="row"><span class="date">${fmt(it.d)}</span><span class="type"></span><span class="loc"></span></div><div class="extra"></div><a target="_blank" rel="noopener"></a></div>`;
+    d.querySelector("h3").textContent = it.t; d.querySelector(".type").textContent = it.type; d.querySelector(".loc").textContent = `${it.adres} · ${it.wijk}`;
+    const g = groups[it.adres];
+    if (g.length > 1) { const s = document.createElement("span"); s.className = "same"; s.textContent = `${g.length} incidenten op deze plek: ${g.map(x => "#" + x.n).join(", ")}`; d.querySelector(".extra").appendChild(s); }
+    const a = d.querySelector("a"); a.href = it.url; a.textContent = `Bron: ${it.src}`; a.addEventListener("click", e => e.stopPropagation());
+    const go = () => {
+      selected = it.i; syncList(); render();
+      map.flyTo(LOC[it.adres], Math.max(map.getZoom(), 16), { duration: 0.6 });
+      map.once("moveend", () => markerOf[it.adres] && markerOf[it.adres].openPopup());
+      document.getElementById("mapbox").scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    d.addEventListener("click", go); d.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    d.hidden = !active.has(it.type);
+    // in "Alles": maandkop boven het eerste incident van elke maand
+    if (multiMonth && (it.i === 0 || INC[it.i - 1].m !== it.m)) {
+      const h = document.createElement("div"); h.className = "monthhead";
+      const v = VIEWS.find(x => x.m === it.m);
+      h.textContent = `${v ? v.label : it.m} · ${INC.filter(x => x.m === it.m).length} incidenten`;
+      list.appendChild(h);
+    }
+    list.appendChild(d); items.push(d);
+  });
+}
+function buildFilters() {
+  const counts = {}; INC.forEach(it => counts[it.type] = (counts[it.type] || 0) + 1);
+  const filters = document.getElementById("filters"); filters.innerHTML = "";
+  Object.keys(TYPES).filter(t => counts[t]).forEach(t => {
+    const b = document.createElement("button"); b.className = "chip"; b.type = "button"; b.setAttribute("aria-pressed", "true"); b.style.setProperty("--c", col(t));
+    b.innerHTML = `<span class="dot">${svg(t)}</span><span></span><span class="n">${counts[t]}</span>`; b.children[1].textContent = t;
+    b.addEventListener("click", () => { active.has(t) ? active.delete(t) : active.add(t); b.setAttribute("aria-pressed", active.has(t)); INC.forEach(it => items[it.i].hidden = !active.has(it.type)); map.closePopup(); render(); });
+    filters.appendChild(b);
+  });
+}
 
-render(); fitAll();
+// Weergave kiezen: november, oktober of alles
+const viewsEl = document.getElementById("views");
+VIEWS.forEach(v => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "vbtn"; b.dataset.id = v.id;
+  const n = ALL.filter(it => !v.m || it.m === v.m).length;
+  b.innerHTML = `<span></span><span class="n">${n}</span>`; b.firstChild.textContent = v.label;
+  b.addEventListener("click", () => { if (view.id !== v.id) { history.replaceState(null, "", "#" + v.id); setView(v.id); } });
+  viewsEl.appendChild(b);
+});
+function setView(id) {
+  view = VIEWS.find(v => v.id === id) || VIEWS.find(v => v.id === DEFAULT);
+  INC = ALL.filter(it => !view.m || it.m === view.m).map((it, i) => ({ ...it, i, n: i + 1 }));
+  groups = {}; INC.forEach(it => (groups[it.adres] = groups[it.adres] || []).push(it));
+  active = new Set(INC.map(it => it.type));
+  selected = -1; map.closePopup();
+  viewsEl.querySelectorAll(".vbtn").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === view.id));
+  const link = view.gid ? `${SHEET}?gid=${view.gid}` : SHEET;
+  const meta = document.getElementById("meta");
+  meta.innerHTML = `<span class="lbl"></span> · ${INC.length} incidenten · bron: <a target="_blank" rel="noopener">2026 Nieuw-West incidentenoverzicht</a> · ${STAND}`;
+  meta.querySelector(".lbl").textContent = view.m ? view.label : `Alles (${view.sub})`;
+  meta.querySelector("a").href = link;
+  document.getElementById("incidenten").textContent = view.m ? `Incidenten ${view.label.toLowerCase()}` : "Alle incidenten";
+  buildFilters(); buildList(); render(); fitAll();
+}
+setView((location.hash || "").slice(1) || DEFAULT);
+window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
+
 document.getElementById("fit").addEventListener("click", () => { selected = -1; syncList(); map.closePopup(); render(); fitAll(); });
 map.on("popupclose", () => { selected = -1; syncList(); });
 
